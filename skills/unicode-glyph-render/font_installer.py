@@ -15,10 +15,10 @@ GO_NOTO_FILENAMES = (
     "GoNotoCJKCore.ttf",
 )
 
-LAST_RESORT_RELEASE_BASE = "https://github.com/unicode-org/last-resort-font/releases/download/17.000"
+LAST_RESORT_RELEASE_BASE = "https://github.com/unicode-org/last-resort-font/releases/download/18.000"
 LAST_RESORT_FILENAMES = ("LastResort-Regular.ttf",)
 
-NOTO_EMOJI_RAW_BASE = "https://raw.githubusercontent.com/googlefonts/noto-emoji/v2.051/fonts"
+NOTO_EMOJI_RAW_BASE = "https://raw.githubusercontent.com/googlefonts/noto-emoji/v2026-09-24-unicode18_0/2D/fonts"
 NOTO_EMOJI_FILENAMES = ("NotoColorEmoji.ttf",)
 
 FIRA_CODE_ARCHIVE_URL = "https://github.com/tonsky/FiraCode/releases/download/6.2/Fira_Code_v6.2.zip"
