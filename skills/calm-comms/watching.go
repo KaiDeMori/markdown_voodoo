@@ -170,7 +170,7 @@ func watch_seat(timer_minutes int) {
 	timer := time.After(time.Duration(timer_minutes) * time.Minute)
 	for {
 		for _, file_name := range seat_file_names() {
-			if file_name == "README.md" || file_name == "watching.md" || known_files[file_name] {
+			if is_non_mail_file(file_name) || known_files[file_name] {
 				continue
 			}
 			rest(time.Second)

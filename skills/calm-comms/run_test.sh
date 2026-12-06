@@ -201,3 +201,17 @@ write_settings "$test_location" > "$settings_file"
 try_settings 'locations that are no folders'
 { printf '\xef\xbb\xbf'; write_settings "$haven"; } > "$settings_file"
 try_settings 'a byte order mark before a valid file'
+
+echo '--- 17 seat.ron'
+calm_comms inbox corvus 100 > /dev/null
+calm_comms on corvus short > "$test_location/watch_17.txt" 2>&1 &
+watcher_pid=$!
+sleep 2
+echo '(seat: "corvus")' > "$hall_mail/corvus/seat.ron"
+sleep 3
+calm_comms send muninn corvus 'A real mail, after seat.ron.' > /dev/null
+wait "$watcher_pid"
+echo "  the watcher woke for: $(sed 's/^[^ ]* //' "$test_location/watch_17.txt")"
+run inbox corvus
+echo "  corvus in overview, nothing waiting besides seat.ron: $(calm_comms overview | grep '^corvus ')"
+ls "$hall_mail/corvus" | sed 's/^/    corvus: /'

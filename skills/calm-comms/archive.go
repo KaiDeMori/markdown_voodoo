@@ -54,7 +54,7 @@ func message_entries(folder string) []os.DirEntry {
 	messages := []os.DirEntry{}
 	for _, entry := range entries {
 		name := entry.Name()
-		if entry.Type().IsRegular() && !strings.HasPrefix(name, ".") && name != "README.md" && name != "watching.md" {
+		if entry.Type().IsRegular() && !strings.HasPrefix(name, ".") && !is_non_mail_file(name) {
 			messages = append(messages, entry)
 		}
 	}

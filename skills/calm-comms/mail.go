@@ -83,8 +83,14 @@ func waiting_mail() []os.FileInfo {
 	return mails
 }
 
+var non_mail_file_names = []string{"README.md", "watching.md", "seat.ron"}
+
+func is_non_mail_file(name string) bool {
+	return slices.Contains(non_mail_file_names, name)
+}
+
 func is_mail(entry os.DirEntry) bool {
-	return entry.Type().IsRegular() && entry.Name() != "README.md" && entry.Name() != "watching.md"
+	return entry.Type().IsRegular() && !is_non_mail_file(entry.Name())
 }
 
 func has_waiting_mail(location string) bool {
