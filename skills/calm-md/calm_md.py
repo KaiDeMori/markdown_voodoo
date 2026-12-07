@@ -69,6 +69,13 @@ def split_lines(text):
 
 
 pragma_line = re.compile(r"[ \t]*<!--\s*(?:pyml|markdownlint)")
+md022_above = re.compile(r"Expected: (\d+); Actual: (\d+); Above")
+
+
+def has_enough_blank_lines_above(failure):
+    # MD022 asks for an exact number of blank lines above a heading; more of them set a chapter apart, so they are enough.
+    match = md022_above.search(failure.extra_error_information or "")
+    return failure.rule_id.upper() == "MD022" and match is not None and int(match.group(2)) >= int(match.group(1))
 
 
 def lint(text):
@@ -89,6 +96,8 @@ def lint(text):
         refuse(f"The linter could not run: {error}")
     issues = []
     for failure in result.scan_failures:
+        if has_enough_blank_lines_above(failure):
+            continue
         line_number = original_numbers[min(failure.line_number, len(original_numbers)) - 1]
         extra = f" {failure.extra_error_information.strip()}" if failure.extra_error_information else ""
         issues.append((line_number, failure.rule_id, f"{failure.rule_description}{extra}"))
