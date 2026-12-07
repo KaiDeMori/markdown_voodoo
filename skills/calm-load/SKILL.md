@@ -10,10 +10,13 @@ description: >-
 
 ```
 calm-load <name> [name ...]
+calm-load --common [name ...]
 ```
 
 It prints the SKILL.md of each hallmark tool named, after a line `--- <name>`.
 
+- `--common` loads the common hallmark tools, as the hallmark lists them.
 - A name that is no hallmark tool gets one line, and the other names still load.
+- A tool named twice loads once.
 
 'nough said.
