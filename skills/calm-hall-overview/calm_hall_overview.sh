@@ -3,7 +3,7 @@
 # open: the room's files, and the rooms inside it.
 # not all at once: only how many files the room holds.
 # not yet, not mine: only the room and its word.
-# A room without a line: only its name.
+# A room without a line: its name, and the rooms inside it that have a line of their own.
 # Usage: calm_hall_overview.sh [seat_name]
 
 script_folder=$(dirname "${BASH_SOURCE[0]}")
@@ -92,7 +92,16 @@ show_room() {
         show_room "${entry_location#"$hall_location"/}" "$entry_location" "${entry_location##*/}/" "$indent  " unlisted
       done
       ;;
-    unlisted) echo "$indent$room_label" ;;
+    unlisted)
+      echo "$indent$room_label"
+      for entry_location in "$room_location"/*/; do
+        entry_location=${entry_location%/}
+        find_word "${entry_location#"$hall_location"/}" ''
+        if [[ -n $room_word ]]; then
+          show_room "${entry_location#"$hall_location"/}" "$entry_location" "${entry_location##*/}/" "$indent  " unlisted
+        fi
+      done
+      ;;
     'not all at once') echo "$indent$room_label: not all at once, $(count_files "$room_location")" ;;
     'not yet'|'not mine') echo "$indent$room_label: $room_word" ;;
     '') echo "$indent$room_label: no line in hall_overview_visibility.txt" ;;
