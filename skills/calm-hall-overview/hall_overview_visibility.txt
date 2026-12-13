@@ -8,6 +8,7 @@
 agora:                open
 agora/group_chat:     open
 album:                open
+general_guides:       open
 meditation_room:      not all at once
 guest_rooms:          not mine
 Idavollr:             not all at once
