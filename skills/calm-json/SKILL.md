@@ -22,11 +22,9 @@ Fix the file, then call again.
 
 Start zoomed out, and zoom in only when the answer asks for it:
 
-| Command | Answers | Happy path |
-|---|---|---|
-| `toc <file>` | Which keys are in here, and how big is each part? | `@2  hooks: object, 2 keys (255 characters)` |
-| `toc <file> <path>` | What is inside one object or array? | the value with everything nested in it |
-| `read <file> <path>` | What sits at a path? | its original text, key included |
+1. `toc <file>` answers "Which keys are in here, and how big is each part?", such as `@2  hooks: object, 2 keys (255 characters)`.
+2. `toc <file> <path>` answers "What is inside one object or array?" with the value and everything nested in it.
+3. `read <file> <path>` answers "What sits at a path?" with its original text, key included.
 
 ## toc
 

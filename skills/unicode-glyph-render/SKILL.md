@@ -23,12 +23,10 @@ Every command runs as:
 unicode-glyph-render <command> ...
 ```
 
-| Command | Draws | Output |
-|---|---|---|
-| `glyph <cluster> --output-file <path>` | one grapheme cluster at 256 px per em, centered on a square canvas | PNG and JSON |
-| `string <text> --output-file <path>` | text at 109 px per em; a newline starts a new line | PNG and JSON |
-| `coverage <text>` | nothing | JSON: per grapheme cluster, the covering families and the picked family |
-| `fonts` | nothing | JSON: every family name with its file, kind, presence and default-stack membership |
+- `glyph <cluster> --output-file <path>` draws one grapheme cluster at 256 px per em, centered on a square canvas, and outputs PNG and JSON.
+- `string <text> --output-file <path>` draws text at 109 px per em, where a newline starts a new line, and outputs PNG and JSON.
+- `coverage <text>` draws nothing, and outputs JSON: per grapheme cluster, the covering families and the picked family.
+- `fonts` draws nothing, and outputs JSON: every family name with its file, kind, presence and default-stack membership.
 
 - `<cluster>` is one grapheme cluster, the character as a human perceives it: a literal such as `👍🏽`, or codepoints such as `"U+0031 U+FE0F U+20E3"`. The `U+` form passes invisible or hard-to-type codepoints. More than one grapheme cluster is an error that points to `string`.
 - `<text>` is a literal, or codepoints such as `"U+0061 U+200B U+0062"`. An argument made only of `U+` labels is read as codepoints; a space between labels only separates them, so a space to render is `U+0020`. Shell escapes for non-ASCII characters are unreliable, and the `U+` form avoids them.

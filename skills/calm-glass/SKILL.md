@@ -17,14 +17,12 @@ calm-glass spot <image> <x> <y> [zoom]
 calm-glass band <image> <x> <y> <width> <height>
 ```
 
-| Command | Shows |
-|---|---|
-| `overview` | the whole image, small: a cheap first look |
-| `fit` | the whole image, as large as the frame takes it untouched |
-| `middle` | the largest square at the center |
-| `edges` | the largest squares at both ends of the long side |
-| `spot` | one point, `zoom` times closer, 4 by default |
-| `band` | a strip of small text, stacked into one sheet |
+- `overview` shows the whole image, small: a cheap first look.
+- `fit` shows the whole image, as large as the frame takes it untouched.
+- `middle` shows the largest square at the center.
+- `edges` shows the largest squares at both ends of the long side.
+- `spot` shows one point, `zoom` times closer, 4 by default.
+- `band` shows a strip of small text, stacked into one sheet.
 
 - Every view answers in one line, with its path, ready for the Read tool.
 - `spot` and `band` take the overview's pixels, so a raven steers with what it saw there.

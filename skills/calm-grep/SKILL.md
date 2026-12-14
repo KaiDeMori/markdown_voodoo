@@ -16,11 +16,9 @@ calm-grep what [--lines <line|span>] <pattern> <file>
 
 Start zoomed out, and zoom in only when the answer asks for it:
 
-| Command | Answers | Happy path |
-|---|---|---|
-| `count` | Is it there at all? Is it gone everywhere? | `3 lines in 2 files`, or `nowhere` |
-| `where` | Where exactly? | `skills/calm-comms/SKILL.md:4` |
-| `what` | What does it say there? | `4: hallmark_tool` |
+1. `count` answers "Is it there at all? Is it gone everywhere?", such as `3 lines in 2 files` or `nowhere`.
+2. `where` answers "Where exactly?", such as `skills/calm-comms/SKILL.md:4`.
+3. `what` answers "What does it say there?", such as `4: hallmark_tool`.
 
 - The pattern is an extended regular expression, as in `grep -E`: `colour|color` finds both spellings.
 - The folder is the current one by default; `where` puts it in front of every path, so the paths work from where the raven stands.

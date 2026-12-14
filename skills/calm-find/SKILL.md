@@ -16,11 +16,9 @@ calm-find what <file>
 
 Start zoomed out, and zoom in only when the answer asks for it:
 
-| Command | Answers | Happy path |
-|---|---|---|
-| `calm-find [folder]` | What is in here? | `skills/: 45 markdown · 72 source · 24 images` |
-| `calm-find <kind> [folder]` | Where are they? | `skills/calm-find/calm_find.sh` |
-| `calm-find what <file>` | Is it too much? | `png, 1932×1912`, or `markdown, 1846 tokens` |
+1. `calm-find [folder]` answers "What is in here?", such as `skills/: 45 markdown · 72 source · 24 images`.
+2. `calm-find <kind> [folder]` answers "Where are they?", such as `skills/calm-find/calm_find.sh`.
+3. `calm-find what <file>` answers "Is it too much?", such as `png, 1932×1912` or `markdown, 1846 tokens`.
 
 - The kinds: `markdown`, `source` (code, scripts and html), `text` (txt, json, csv and the like), `images` (png, jpg, gif, webp, svg), `pdf`, and `other`.
 - The map goes one level down: `here` for the folder's own files, then one line per subfolder, counted as a whole, with nothing inside it named; at most 20 lines.

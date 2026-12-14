@@ -18,23 +18,19 @@ calm-code read [--limit <characters>] <file> <name ... | @number>
 
 Start zoomed out, and zoom in only when the answer asks for it:
 
-| Command | Answers | Happy path |
-|---|---|---|
-| `toc <file>` | How is the file built, and how big is each part? | `@3  open_menu(string name) (10 lines)` |
-| `toc <file> <name>` | What is inside one class or function? | the entry with everything nested in it |
-| `read <file> <name> ...` | What does one method say? | its original lines, doc comment and attributes included |
+1. `toc <file>` answers "How is the file built, and how big is each part?", such as `@3  open_menu(string name) (10 lines)`.
+2. `toc <file> <name>` answers "What is inside one class or function?" with the entry and everything nested in it.
+3. `read <file> <name> ...` answers "What does one method say?" with its original lines, doc comment and attributes included.
 
 ## Languages
 
-| Language | Extensions | Listed |
-|---|---|---|
-| C# | `.cs` | classes, structs, interfaces and records, with their methods, constructors and properties with a body |
-| Python | `.py`, `.pyw` | classes with their methods, and functions |
-| JavaScript | `.js`, `.mjs`, `.cjs`, `.jsx` | classes with their methods, and functions; arrow functions count when they have a name |
-| TypeScript | `.ts`, `.mts`, `.cts`, `.tsx` | like JavaScript, plus interfaces, type aliases and abstract classes with their signatures; overload signatures stay out |
-| Rust | `.rs` | structs, enums, traits with their methods and signatures, `impl` blocks with their methods, modules with their functions, `macro_rules!` macros, and functions |
-| CSS | `.css` | rules, named by their selectors, and at-rules such as `@media`, `@supports`, `@keyframes`, `@font-face` and `@import`; a rule's nested rules and an at-rule's rules count as its children |
-| HTML | `.html`, `.htm` | the page's shape and every place its JavaScript and CSS live: `head`, `body`, `header`, `nav`, `main`, `section`, `article`, `aside`, `footer`, `form`, `dialog`, `template` and `iframe`, elements with an `id`, elements with `on…` handlers, `javascript:` links or `style` attributes, stylesheet links, and `script` and `style` blocks, whose functions and rules come along as their children |
+- In C# (`.cs`), `toc` lists classes, structs, interfaces and records, with their methods, constructors and properties with a body.
+- In Python (`.py`, `.pyw`), `toc` lists classes with their methods, and functions.
+- In JavaScript (`.js`, `.mjs`, `.cjs`, `.jsx`), `toc` lists classes with their methods, and functions; arrow functions count when they have a name.
+- In TypeScript (`.ts`, `.mts`, `.cts`, `.tsx`), `toc` lists what it lists in JavaScript, plus interfaces, type aliases and abstract classes with their signatures; overload signatures stay out.
+- In Rust (`.rs`), `toc` lists structs, enums, traits with their methods and signatures, `impl` blocks with their methods, modules with their functions, `macro_rules!` macros, and functions.
+- In CSS (`.css`), `toc` lists rules, named by their selectors, and at-rules such as `@media`, `@supports`, `@keyframes`, `@font-face` and `@import`; a rule's nested rules and an at-rule's rules count as its children.
+- In HTML (`.html`, `.htm`), `toc` lists the page's shape and every place its JavaScript and CSS live: `head`, `body`, `header`, `nav`, `main`, `section`, `article`, `aside`, `footer`, `form`, `dialog`, `template` and `iframe`, elements with an `id`, elements with `on…` handlers, `javascript:` links or `style` attributes, stylesheet links, and `script` and `style` blocks, whose functions and rules come along as their children.
 
 - Functions declared directly in a function's body count as its children, the way methods count for a class: a factory shows what it builds.
 - What sits deeper, in an `if` block or an anonymous callback, stays out. So do anonymous functions: they have no name to show or to read them by.

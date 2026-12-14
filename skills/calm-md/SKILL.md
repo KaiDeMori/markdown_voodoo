@@ -25,16 +25,14 @@ Fix the doc, then call again: file by file, the hall's markdown gets cleaner.
 
 Start zoomed out, and zoom in only when the answer asks for it:
 
-| Command | Answers | Happy path |
-|---|---|---|
-| `toc <file> [title ...]` | How is it built, and how heavy is each part? | `@2    ## Attachments (520 words)` |
-| `read <file> <title> ...` | What does one chapter say? | the chapter's original lines, heading line included |
-| `write <file> <title> ... < chapter` | Change one chapter, and nothing else | `Sample > Receiving: 4 lines became 5 lines.` |
-| `replace <file> <title> ... < old line, new text` | Fix one piece, and send only that | `Doc > Alpha: replaced on line 7.` |
-| `insert <file> after <title> ... < chapter` | Add one chapter next to another | `Doc > New: inserted after Doc > Two, 4 lines.` |
-| `delete <file> <title> ...` | Take one chapter out, subchapters included | `Doc > Two: deleted, 8 lines.` |
-| `move <file> <title> ... after <title> ...` | Restructure: one chapter to a new place | `Doc > Two > Deep: moved after Doc > Two, one level up.` |
-| `find <file> <word> [title ...]` | Where does a word come up? | `@2  Den > Foxes: Many Foxes live here (fox) and none...` |
+- `toc <file> [title ...]` answers "How is it built, and how heavy is each part?", such as `@2    ## Attachments (520 words)`.
+- `read <file> <title> ...` answers "What does one chapter say?" with the chapter's original lines, heading line included.
+- `write <file> <title> ... < chapter` changes one chapter, and nothing else, such as `Sample > Receiving: 4 lines became 5 lines.`
+- `replace <file> <title> ... < old line, new text` fixes one piece, and only that piece is sent, such as `Doc > Alpha: replaced on line 7.`
+- `insert <file> after <title> ... < chapter` adds one chapter next to another, such as `Doc > New: inserted after Doc > Two, 4 lines.`
+- `delete <file> <title> ...` takes one chapter out, subchapters included, such as `Doc > Two: deleted, 8 lines.`
+- `move <file> <title> ... after <title> ...` restructures by moving one chapter to a new place, such as `Doc > Two > Deep: moved after Doc > Two, one level up.`
+- `find <file> <word> [title ...]` answers "Where does a word come up?", such as `@2  Den > Foxes: Many Foxes live here (fox) and none...`
 
 - A chapter runs from its heading to the next heading of the same or a higher level, so it holds its subchapters, and its weight counts them too.
 - A chapter's weight is its number of words. All word counts are estimates!

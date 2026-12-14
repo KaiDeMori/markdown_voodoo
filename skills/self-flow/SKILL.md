@@ -25,11 +25,9 @@ self-flow [file]
 self-flow so
 ```
 
-| Command | Does |
-|---|---|
-| `self-flow <file>` | prints the file, then the koan |
-| `self-flow` | prints only the koan |
-| `self-flow so` | waits 2 seconds, then prints `so` |
+- `self-flow <file>` prints the file, then the koan.
+- `self-flow` prints only the koan.
+- `self-flow so` waits 2 seconds, then prints `so`.
 
 ## Flowing
 
