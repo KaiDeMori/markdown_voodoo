@@ -16,11 +16,9 @@ calm-vitest what <file> <test name>
 
 Start zoomed out, and zoom in only when the answer asks for it:
 
-| Command | Answers | Happy path |
-|---|---|---|
-| `calm-vitest [file ...]` | How did the run go? | `tests/memory/data_and_storage: 1 block red, 44 tests, 1 sentence` |
-| `calm-vitest where <file>` | Where is it red, and why? | `stored record: 44 tests, 1 sentence`, then the sentence |
-| `calm-vitest what <file> <test name>` | What exactly did one test say? | the test's full output |
+1. `calm-vitest [file ...]` answers "How did the run go?", such as `tests/memory/data_and_storage: 1 block red, 44 tests, 1 sentence`.
+2. `calm-vitest where <file>` answers "Where is it red, and why?", such as `stored record: 44 tests, 1 sentence`, then the sentence.
+3. `calm-vitest what <file> <test name>` answers "What exactly did one test say?" with the test's full output.
 
 - Run it where the suite lives, in the folder with `package.json`; it uses that project's own Vitest and never downloads anything.
 - A block is a `describe`; a sentence is the first line of a failure's message, and failures that say the same sentence count once.
