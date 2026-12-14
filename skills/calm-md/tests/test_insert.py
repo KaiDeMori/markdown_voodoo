@@ -2,7 +2,7 @@ import pytest
 
 nested_doc = b"# Doc\n\n## One\n\nfirst\n\n## Two\n\nsecond\n\n### Deep\n\ndeeper\n\n## Three\n\nthird\n"
 
-# Its size fits nested_doc, so only a write deletes it.
+# The T line's size fits nested_doc, so only a write deletes the T line.
 t_line = "\U000FE054".encode("utf-8") + b"12 " + str(len(nested_doc)).encode("ascii")
 
 new_chapter = b"## New\n\nnew\n"

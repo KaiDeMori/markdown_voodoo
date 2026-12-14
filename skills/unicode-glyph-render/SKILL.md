@@ -24,7 +24,8 @@ unicode-glyph-render <command> ...
 ```
 
 - `glyph <cluster> --output-file <path>` draws one grapheme cluster at 256 px per em, centered on a square canvas, and outputs PNG and JSON.
-- `string <text> --output-file <path>` draws text at 109 px per em, where a newline starts a new line, and outputs PNG and JSON.
+- `string <text> --output-file <path>` draws text at 109 px per em, and outputs PNG and JSON.
+  A newline in the text starts a new line.
 - `coverage <text>` draws nothing, and outputs JSON: per grapheme cluster, the covering families and the picked family.
 - `fonts` draws nothing, and outputs JSON: every family name with its file, kind, presence and default-stack membership.
 

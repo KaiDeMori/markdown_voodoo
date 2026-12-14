@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Rebuilds calm-find's test ground, runs this folder's calm_find.sh on every case, and answers in one line, or with each failed case.
+# run_test.sh rebuilds calm-find's test ground and runs this folder's calm_find.sh on each case.
+# run_test.sh answers in one line, or shows each failed case.
 skill_location=$(cd "$(dirname "$0")" && pwd) || exit 1
 script="$skill_location/calm_find.sh"
 ground="$(cd "$skill_location/../.." && pwd)/testing_ground/calm-find" || exit 1

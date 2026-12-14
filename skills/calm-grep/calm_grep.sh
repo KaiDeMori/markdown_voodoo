@@ -100,7 +100,7 @@ t_line_pattern="^($t_character|$old_t_character)([0-9]+)( ([0-9]+))?("$'\r\n|\r|
 
 t_line_token_count() {
   # The size on a T line counts the bytes below it, so the count holds while the file is that line plus that many bytes.
-  # A T line without a fitting size is deleted; only token-counter writes one.
+  # Only token-counter writes a T line, so a T line without a fitting size is deleted.
   # The C locale reads and counts bytes; under UTF-8, this bash counts in UTF-16 units, and the T would count as two.
   local LC_ALL=C first_bytes temporary_location
   IFS= read -r -N 64 first_bytes < "$1" || true
@@ -109,7 +109,6 @@ t_line_token_count() {
     echo $(( 10#${BASH_REMATCH[2]} ))
     return 0
   fi
-  # The file is replaced in one step, so a reader never sees half of it.
   temporary_location=$(mktemp "$(dirname "$1")/.$(basename "$1").XXXXXX") || return 0
   tail -c +$(( ${#BASH_REMATCH[0]} + 1 )) "$1" > "$temporary_location" && mv -f "$temporary_location" "$1" || rm -f "$temporary_location"
 }
@@ -128,7 +127,8 @@ show_locations() {
     path=${line%:*}
     path=${path#./}
     line_count=${line##*:}
-    # A bad T line is deleted before the line numbers are taken, so they fit the file; a file whose only match was that line is left out.
+    # t_line_token_count runs before first_line_numbers, since a deleted T line shifts the line numbers.
+    # show_locations leaves out a file whose only match was the deleted T line.
     token_count=$(t_line_token_count "$path_prefix$path")
     line_numbers=$(first_line_numbers "$path")
     if [[ -z $line_numbers ]]; then file_count=$((file_count - 1)); continue; fi

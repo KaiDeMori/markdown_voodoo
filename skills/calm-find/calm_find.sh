@@ -44,19 +44,18 @@ for folder_name in "${noisy_folders[@]}"; do noisy_test+=(-o -name "$folder_name
 noisy_test=('(' "${noisy_test[@]:1}" ')')
 
 list_files() {
-  # -mindepth 1 keeps the tests off the folder itself, so the folder given is entered, noisy or not; noisy folders below it are not.
+  # -mindepth 1 keeps the tests off the given folder, so find enters the given folder, noisy or not.
   find "$1" -mindepth 1 "${noisy_test[@]}" -prune -o -type f -print
 }
 
 list_entries() {
   # One line per file, empty folder and noisy folder: its type, a tab, and its path below the folder.
-  # A file with a noisy folder's name stays out without a word.
+  # find prints nothing for a file with a noisy folder's name.
   find "$1" -mindepth 1 "${noisy_test[@]}" \( -type d -printf 'noisy\t%P\n' -o -true \) -prune -o -type d -empty -printf 'empty\t%P\n' -o -type f -printf 'file\t%P\n'
 }
 
 show_overview() {
   # A map one level down: the folder's own files, then each subfolder counted as a whole, with nothing inside it named.
-  # A subfolder with nothing counted gets a word instead: noisy, only noisy, empty or only folders.
   list_entries "$1" | awk "$classify"'
     {
       tab = index($0, "\t")
@@ -103,7 +102,7 @@ t_line_pattern="^($t_character|$old_t_character)([0-9]+)( ([0-9]+))?("$'\r\n|\r|
 
 t_line_token_count() {
   # The size on a T line counts the bytes below it, so the count holds while the file is that line plus that many bytes.
-  # A T line without a fitting size is deleted; only token-counter writes one.
+  # Only token-counter writes a T line, so a T line without a fitting size is deleted.
   # The C locale reads and counts bytes; under UTF-8, this bash counts in UTF-16 units, and the T would count as two.
   local LC_ALL=C first_bytes temporary_location
   IFS= read -r -N 64 first_bytes < "$1" || true
@@ -112,7 +111,6 @@ t_line_token_count() {
     echo $(( 10#${BASH_REMATCH[2]} ))
     return 0
   fi
-  # The file is replaced in one step, so a reader never sees half of it.
   temporary_location=$(mktemp "$(dirname "$1")/.$(basename "$1").XXXXXX") || return 0
   tail -c +$(( ${#BASH_REMATCH[0]} + 1 )) "$1" > "$temporary_location" && mv -f "$temporary_location" "$1" || rm -f "$temporary_location"
 }

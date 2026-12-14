@@ -7,7 +7,7 @@ nested_doc = (
     b"## Three\n\nthird\n"
 )
 
-# Its size fits nested_doc, so only a write deletes it.
+# The T line's size fits nested_doc, so only a write deletes the T line.
 t_line = "\U000FE054".encode("utf-8") + b"12 " + str(len(nested_doc)).encode("ascii")
 
 

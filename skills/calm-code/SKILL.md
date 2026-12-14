@@ -26,10 +26,13 @@ Start zoomed out, and zoom in only when the answer asks for it:
 
 - In C# (`.cs`), `toc` lists classes, structs, interfaces and records, with their methods, constructors and properties with a body.
 - In Python (`.py`, `.pyw`), `toc` lists classes with their methods, and functions.
-- In JavaScript (`.js`, `.mjs`, `.cjs`, `.jsx`), `toc` lists classes with their methods, and functions; arrow functions count when they have a name.
-- In TypeScript (`.ts`, `.mts`, `.cts`, `.tsx`), `toc` lists what it lists in JavaScript, plus interfaces, type aliases and abstract classes with their signatures; overload signatures stay out.
+- In JavaScript (`.js`, `.mjs`, `.cjs`, `.jsx`), `toc` lists classes with their methods, and functions.
+  An arrow function counts when it has a name.
+- In TypeScript (`.ts`, `.mts`, `.cts`, `.tsx`), `toc` lists what it lists in JavaScript, plus interfaces, type aliases and abstract classes with their signatures.
+  Overload signatures stay out.
 - In Rust (`.rs`), `toc` lists structs, enums, traits with their methods and signatures, `impl` blocks with their methods, modules with their functions, `macro_rules!` macros, and functions.
-- In CSS (`.css`), `toc` lists rules, named by their selectors, and at-rules such as `@media`, `@supports`, `@keyframes`, `@font-face` and `@import`; a rule's nested rules and an at-rule's rules count as its children.
+- In CSS (`.css`), `toc` lists rules, named by their selectors, and at-rules such as `@media`, `@supports`, `@keyframes`, `@font-face` and `@import`.
+  A rule's nested rules and an at-rule's rules count as its children.
 - In HTML (`.html`, `.htm`), `toc` lists the page's shape and every place its JavaScript and CSS live: `head`, `body`, `header`, `nav`, `main`, `section`, `article`, `aside`, `footer`, `form`, `dialog`, `template` and `iframe`, elements with an `id`, elements with `on…` handlers, `javascript:` links or `style` attributes, stylesheet links, and `script` and `style` blocks, whose functions and rules come along as their children.
 
 - Functions declared directly in a function's body count as its children, the way methods count for a class: a factory shows what it builds.

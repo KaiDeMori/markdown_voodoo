@@ -12,8 +12,10 @@ find: the places where words start with one word, case-insensitive, each with it
 calm-md works only on piko bello markdown: pymarkdownlnt checks the file by piko_bello.json first, and with issues calm-md only lists them.
 --as-is skips that check for one call, and still says how many issues wait.
 The parser only finds the headings; the original lines are cut and spliced, never re-rendered, so everything outside a chapter stays as it was.
-A T line, the doc's token count on its first line, stays where it was while its size fits the doc, and neither the parser nor the linter sees it.
-A T line without a fitting size is deleted, and so is the T line of a doc calm-md writes, since the doc changes.
+A T line, the doc's token count on its first line, stays where it was while its size fits the doc.
+Neither the parser nor the linter sees a T line.
+calm-md deletes a T line without a fitting size.
+calm-md deletes the doc's T line on each write, since the write changes the doc.
 A title path ends with the chapter's own title and needs only as many parents as it takes to fit one chapter.
 Every chapter has a number, its place in reading order, written @3; numbers are for looking, in toc, read and find, and the verbs that change a doc take titles.
 Usage: calm_md.py toc [--as-is] [--page <number>] <file> [title ...]
@@ -196,7 +198,6 @@ def find_chapter(chapters, titles):
 
 
 def write_file_in_one_step(location, text):
-    # The file is replaced in one step, so a reader never sees half of it.
     handle, temporary_name = tempfile.mkstemp(dir=location.parent, prefix=f".{location.name}.", suffix=".tmp")
     with os.fdopen(handle, "wb") as temporary_file:
         temporary_file.write(text.encode("utf-8"))
@@ -222,7 +223,7 @@ def read_markdown(file_name, as_is):
             kept_start += t_line.group(0)
             text = text[t_line.end():]
         else:
-            # A T line without a fitting size is deleted with its line ending, so the line numbers fit the file without it.
+            # A T line without a fitting size is deleted from the file, so the line numbers count without it.
             text = below
             write_file_in_one_step(location, kept_start + text)
     issues = lint(text)
@@ -399,15 +400,15 @@ def save_checked(location, kept_start, result, as_is, what_changes):
                 f"{what_changes} would bring {count(len(new_issues), 'issue')}; the file stays as it was:",
                 lambda line_number: headings.get(line_number, f"line {line_number} of the doc it would leave behind"),
             )
-    # A write changes the doc, so its T line no longer fits: it is deleted, with the empty first line its ending left behind.
-    # The answer is how many lines the file lost at its top, so a line number can still fit the written file.
+    # The write changes the doc, so the doc's T line is deleted, with the empty first line its line ending left behind.
+    # save_checked returns the number of deleted lines, so replace can give a line number that fits the written file.
     byte_order_mark = "\U0000FEFF" if kept_start.startswith("\U0000FEFF") else ""
-    removed_lines = 0
+    deleted_lines = 0
     if kept_start != byte_order_mark:
         result = re.sub(r"\A(?:\r\n|\r|\n)", "", result)
-        removed_lines = 1
+        deleted_lines = 1
     write_file_in_one_step(location, byte_order_mark + result)
-    return removed_lines
+    return deleted_lines
 
 
 def line_number_at(text, index, first_line):
@@ -452,8 +453,8 @@ def replace_in_chapter(file_name, titles, as_is):
     if first_token is None or first_token.type != "heading_open":
         refuse("The chapter would lose its heading line; the file stays as it was.")
     result = "".join(lines[:chapter["start"]]) + new_chapter_text + "".join(lines[chapter["end"]:])
-    removed_lines = save_checked(location, kept_start, result, as_is, "The replacement")
-    print(f"{path_text(chapter['path'])}: replaced on line {line_number_at(chapter_text, places[0], chapter['start']) - removed_lines}.")
+    deleted_lines = save_checked(location, kept_start, result, as_is, "The replacement")
+    print(f"{path_text(chapter['path'])}: replaced on line {line_number_at(chapter_text, places[0], chapter['start']) - deleted_lines}.")
 
 
 def without_trailing_blank_lines(lines):

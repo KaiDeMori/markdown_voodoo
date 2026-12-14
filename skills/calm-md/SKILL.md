@@ -28,7 +28,7 @@ Start zoomed out, and zoom in only when the answer asks for it:
 - `toc <file> [title ...]` answers "How is it built, and how heavy is each part?", such as `@2    ## Attachments (520 words)`.
 - `read <file> <title> ...` answers "What does one chapter say?" with the chapter's original lines, heading line included.
 - `write <file> <title> ... < chapter` changes one chapter, and nothing else, such as `Sample > Receiving: 4 lines became 5 lines.`
-- `replace <file> <title> ... < old line, new text` fixes one piece, and only that piece is sent, such as `Doc > Alpha: replaced on line 7.`
+- `replace <file> <title> ... < old line, new text` fixes one piece, with only that piece on stdin, such as `Doc > Alpha: replaced on line 7.`
 - `insert <file> after <title> ... < chapter` adds one chapter next to another, such as `Doc > New: inserted after Doc > Two, 4 lines.`
 - `delete <file> <title> ...` takes one chapter out, subchapters included, such as `Doc > Two: deleted, 8 lines.`
 - `move <file> <title> ... after <title> ...` restructures by moving one chapter to a new place, such as `Doc > Two > Deep: moved after Doc > Two, one level up.`
@@ -78,7 +78,8 @@ Start zoomed out, and zoom in only when the answer asks for it:
   ```
 - Files are read and written as UTF-8.
 - calm-md looks past a T line, and line numbers still fit the file.
-- A T line without a fitting size is deleted, and a write deletes the doc's T line, since the doc changes.
+- calm-md deletes a T line without a fitting size.
+- calm-md deletes the doc's T line on each write, since the write changes the doc.
 - The limits are the variables at the top of `calm_md.py`.
 
 'nough said.
