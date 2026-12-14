@@ -29,8 +29,8 @@ Start zoomed out, and zoom in only when the answer asks for it:
 - In a list of markdown, source or text, a file's tokens stand in front while its T line, see hallmark, still fits the doc's size: `󾁔468 ./INDEX.md`. Nothing is counted on the way.
 - `what` tells one fact, the one the kind is about: an image's resolution, a text's token count, or `small` below 4 KB. A pdf gets what it deserves.
 - A token count sends the file to Anthropic, through the token counter.
-- Noisy folders are never entered: `.git`, `.venv`, `node_modules`, `__pycache__`, `.pytest_cache` and `.pytest_tmp`.
-- A folder given to calm-find is always entered, noisy or not.
+- Noisy folders are not entered: `.git`, `.venv`, `node_modules`, `__pycache__`, `.pytest_cache` and `.pytest_tmp`.
+- A folder given to calm-find is entered, noisy or not.
 - The limits are the variables at the top of `calm_find.sh`.
 
 'nough said.

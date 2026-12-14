@@ -44,7 +44,7 @@ for folder_name in "${noisy_folders[@]}"; do noisy_test+=(-o -name "$folder_name
 noisy_test=('(' "${noisy_test[@]:1}" ')')
 
 list_files() {
-  # -mindepth 1 keeps the tests off the folder itself, so a folder named directly is always entered; a noisy folder below it never is.
+  # -mindepth 1 keeps the tests off the folder itself, so the folder given is entered, noisy or not; noisy folders below it are not.
   find "$1" -mindepth 1 "${noisy_test[@]}" -prune -o -type f -print
 }
 
