@@ -39,24 +39,39 @@ classify='
     return "other"
   }'
 
+noisy_test=()
+for folder_name in "${noisy_folders[@]}"; do noisy_test+=(-o -name "$folder_name"); done
+noisy_test=('(' "${noisy_test[@]:1}" ')')
+
 list_files() {
-  # One find for the whole folder; the noisy folders are pruned, never entered.
-  local prune=() folder_name
-  for folder_name in "${noisy_folders[@]}"; do prune+=(-name "$folder_name" -o); done
-  find "$1" \( "${prune[@]:0:${#prune[@]}-1}" \) -prune -o -type f -print
+  # -mindepth 1 keeps the tests off the folder itself, so a folder named directly is always entered; a noisy folder below it never is.
+  find "$1" -mindepth 1 "${noisy_test[@]}" -prune -o -type f -print
+}
+
+list_entries() {
+  # One line per file, empty folder and noisy folder: its type, a tab, and its path below the folder.
+  # A file with a noisy folder's name stays out without a word.
+  find "$1" -mindepth 1 "${noisy_test[@]}" \( -type d -printf 'noisy\t%P\n' -o -true \) -prune -o -type d -empty -printf 'empty\t%P\n' -o -type f -printf 'file\t%P\n'
 }
 
 show_overview() {
   # A map one level down: the folder's own files, then each subfolder counted as a whole, with nothing inside it named.
-  local folder=${1%/}
-  # The prefix reaches awk through the environment, which awk never reads as escapes.
-  list_files "${folder:-/}" | prefix="$folder/" awk "$classify"'
+  # A subfolder with nothing counted gets a word instead: noisy, only noisy, empty or only folders.
+  list_entries "$1" | awk "$classify"'
     {
-      relative = substr($0, length(ENVIRON["prefix"]) + 1)
+      tab = index($0, "\t")
+      type = substr($0, 1, tab - 1)
+      relative = substr($0, tab + 1)
       slash = index(relative, "/")
-      bucket = slash ? substr(relative, 1, slash) : "here"
+      if (type == "file") {
+        bucket = slash ? substr(relative, 1, slash) : "here"
+        counts[bucket, kind(relative)]++
+      } else {
+        bucket = slash ? substr(relative, 1, slash) : relative "/"
+        if (type == "noisy") { if (slash) noisy_inside[bucket] = 1; else noisy[bucket] = 1 }
+        if (type == "empty" && !slash) empty[bucket] = 1
+      }
       buckets[bucket] = 1
-      counts[bucket, kind($0)]++
     }
     END {
       split("markdown source text images pdf other", order, " ")
@@ -68,6 +83,8 @@ show_overview() {
           label = (order[i] == "images" && count == 1) ? "image" : order[i]
           line = line (line ? " · " : "") count " " label
         }
+        if (noisy[bucket]) line = "noisy"
+        else if (!line) line = noisy_inside[bucket] ? "only noisy" : (empty[bucket] ? "empty" : "only folders")
         # The sort key puts the folder itself first, then its subfolders by name.
         print ((bucket == "here") ? "0" : "1" bucket) "\t" bucket ": " line
       }
