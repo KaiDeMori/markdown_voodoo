@@ -52,7 +52,9 @@ Exit code 0 means done; 1 means refused, or issues.
 - With `--as-is`, the verb runs, and stderr gets `<n> issues wait in this doc.` (`1 issue waits`).
 - After a change: `<The new chapter|The replacement|The deletion|The move> would bring <n> issues; the file stays as it was:`, then one line per issue, starting with the title path of the heading the issue is on, or with `line <line> of the doc it would leave behind`.
 - `<description>` is the linter's text, with its extra in square brackets, such as `Headings should be surrounded by blank lines. [Expected: 1; Actual: 0; Below]`.
-- Line numbers count the file's own lines; a T line and a byte order mark keep their place.
+- Line numbers count the file's own lines.
+- A byte order mark and a fitting T line keep their place.
+- calm-md deletes a T line without a fitting size before the check, so the line numbers count the file without it.
 
 ### Refusals
 
