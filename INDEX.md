@@ -17,4 +17,5 @@
 - `scratchpad/`: Temporary files, out of git.
 - `skills/`: The sources of the hall's skills, deployed to `~/.claude/skills/`.
 - `squeegee/`: Research into an instance editing its own context.
+- `testing_ground/`: The tools' test grounds, one folder per tool.
 - `YT-Transcripts/`: Transcripts made by yt-transcript-extractor, with their `meta/` and `raw/` caches.
