@@ -1,0 +1,14 @@
+# calm-find and calm-grep read this file.
+# A kind's line names the kind, one word, then, after a colon, its extensions, separated by spaces.
+# calm-find's map counts the kinds in this order.
+# A file with no listed extension is other.
+# calm-find knows five kinds by name: images, pdf, markdown, source and text.
+# A kind added here gets the answers of other from calm-find what, and no T line counts.
+# The noisy folders line names the folders that calm-find and calm-grep do not enter.
+
+markdown: md markdown
+source: sh bash py js mjs cjs ts tsx jsx cs java kt c h cpp hpp go rs rb php ps1 psm1 bat cmd html htm css scss sql lua
+text: txt json jsonl csv tsv yaml yml toml ini cfg conf log xml
+images: png jpg jpeg gif webp svg
+pdf: pdf
+noisy folders: .git .venv node_modules __pycache__ .pytest_cache .pytest_tmp

@@ -3,16 +3,17 @@
 # overview: a map one level down: the folder's own files and each subfolder, counted by kind, nothing inside named.
 # <kind>: the paths of one kind, up to a limit, then how many more; a text file's token count stands in front while its T line holds.
 # what: one fact about one file, the one its kind is about.
+# kinds: the kinds with their extensions, and the noisy folders, as hallmark_fs_nodes_classification.txt names them.
 # Usage: calm_find.sh [folder]
 #        calm_find.sh <kind> [folder]
 #        calm_find.sh what <file>
-# Kinds: markdown, source, text, images, pdf, other.
+#        calm_find.sh kinds
 
 list_limit=20
 # Below this many bytes a text file is small, and nothing needs counting.
 small_bytes=4096
 token_counter_location="$HOME/.claude/skills/token-counter/token_counter.sh"
-noisy_folders=(.git .venv node_modules __pycache__ .pytest_cache .pytest_tmp)
+classification_location="$(dirname "${BASH_SOURCE[0]}")/../hallmark/hallmark_fs_nodes_classification.txt"
 pdf_jokes=(
   'a photograph of a thought. Ask for the thought.'
   'wonderful, on paper.'
@@ -24,24 +25,59 @@ pdf_jokes=(
 
 set -e
 
+kind_names=()
+noisy_folders=()
+classification_lines=()
+extension_kinds=''
+
+read_classification() {
+  local line line_number=0 name entries extension extensions
+  [[ -f $classification_location ]] || { echo 'hallmark_fs_nodes_classification.txt is missing; a word to Wally fixes it.'; exit 1; }
+  while IFS= read -r line || [[ -n $line ]]; do
+    line_number=$((line_number + 1))
+    line=${line%$'\r'}
+    if [[ $line =~ ^[[:space:]]*(#|$) ]]; then continue; fi
+    read -r name <<< "${line%%:*}"
+    read -r entries <<< "${line#*:}"
+    if [[ $line != *:* || -z $name || -z $entries || ( $name == *[[:space:]]* && $name != 'noisy folders' ) ]]; then
+      echo "hallmark_fs_nodes_classification.txt, line $line_number: \"$line\" needs a kind of one word, or noisy folders, then a colon and its entries."
+      exit 1
+    fi
+    classification_lines+=("$line")
+    if [[ $name == 'noisy folders' ]]; then
+      read -r -a noisy_folders <<< "$entries"
+    else
+      kind_names+=("$name")
+      read -r -a extensions <<< "${entries,,}"
+      for extension in "${extensions[@]}"; do extension_kinds+="$extension=$name "; done
+    fi
+  done < "$classification_location"
+}
+
+read_classification
+# awk reads both through the environment.
+export extension_kinds kind_order="${kind_names[*]}"
+
 # A file's kind comes from its extension alone, so nothing is opened to sort it.
 classify='
+  BEGIN {
+    pair_count = split(ENVIRON["extension_kinds"], pairs, " ")
+    for (pair_number = 1; pair_number <= pair_count; pair_number++) {
+      equals = index(pairs[pair_number], "=")
+      kind_of[substr(pairs[pair_number], 1, equals - 1)] = substr(pairs[pair_number], equals + 1)
+    }
+  }
   function kind(path,    name, extension) {
     name = path
     sub(/.*\//, "", name)
     extension = (name ~ /\./) ? tolower(name) : ""
     sub(/.*\./, "", extension)
-    if (extension ~ /^(png|jpe?g|gif|webp|svg)$/) return "images"
-    if (extension ~ /^(md|markdown)$/) return "markdown"
-    if (extension == "pdf") return "pdf"
-    if (extension ~ /^(sh|bash|py|js|mjs|cjs|ts|tsx|jsx|cs|java|kt|c|h|cpp|hpp|go|rs|rb|php|ps1|psm1|bat|cmd|html|htm|css|scss|sql|lua)$/) return "source"
-    if (extension ~ /^(txt|json|jsonl|csv|tsv|yaml|yml|toml|ini|cfg|conf|log|xml)$/) return "text"
-    return "other"
+    return (extension in kind_of) ? kind_of[extension] : "other"
   }'
 
 noisy_test=()
 for folder_name in "${noisy_folders[@]}"; do noisy_test+=(-o -name "$folder_name"); done
-noisy_test=('(' "${noisy_test[@]:1}" ')')
+if (( ${#noisy_test[@]} )); then noisy_test=('(' "${noisy_test[@]:1}" ')'); else noisy_test=(-false); fi
 
 list_files() {
   # -mindepth 1 keeps the tests off the given folder, so find enters the given folder, noisy or not.
@@ -73,13 +109,13 @@ show_overview() {
       buckets[bucket] = 1
     }
     END {
-      split("markdown source text images pdf other", order, " ")
+      order_count = split(ENVIRON["kind_order"] " other", order, " ")
       for (bucket in buckets) {
         line = ""
-        for (i = 1; i <= 6; i++) {
+        for (i = 1; i <= order_count; i++) {
           count = counts[bucket, order[i]]
           if (!count) continue
-          label = (order[i] == "images" && count == 1) ? "image" : order[i]
+          label = (count == 1 && order[i] ~ /s$/) ? substr(order[i], 1, length(order[i]) - 1) : order[i]
           line = line (line ? " · " : "") count " " label
         }
         if (noisy[bucket]) line = "noisy"
@@ -179,14 +215,18 @@ case $verb in
     [[ -n $path_argument ]] || { echo 'what <file>?'; exit 1; }
     show_what "$path_argument"
     ;;
-  markdown|source|text|images|pdf|other)
-    [[ -d ${path_argument:-.} ]] || { echo "No folder ${path_argument:-.}."; exit 1; }
-    show_kind "$verb" "${path_argument:-.}"
+  kinds)
+    printf '%s\n' "${classification_lines[@]}"
     ;;
   *)
-    folder=${verb//\\//}
-    [[ -d ${folder:-.} ]] || { echo "No folder $folder; a kind is markdown, source, text, images, pdf or other."; exit 1; }
-    show_overview "${folder:-.}"
+    if [[ " ${kind_names[*]} other " == *" $verb "* ]]; then
+      [[ -d ${path_argument:-.} ]] || { echo "No folder ${path_argument:-.}."; exit 1; }
+      show_kind "$verb" "${path_argument:-.}"
+    else
+      folder=${verb//\\//}
+      [[ -d ${folder:-.} ]] || { echo "No folder $folder; calm-find kinds shows the kinds."; exit 1; }
+      show_overview "${folder:-.}"
+    fi
     ;;
 # exit shares the line with esac, so bash parses it before running and never reads a script that changed meanwhile.
 esac; exit

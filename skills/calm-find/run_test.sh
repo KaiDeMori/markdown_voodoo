@@ -3,6 +3,7 @@
 # run_test.sh answers in one line, or shows each failed case.
 skill_location=$(cd "$(dirname "$0")" && pwd) || exit 1
 script="$skill_location/calm_find.sh"
+classification="$skill_location/../hallmark/hallmark_fs_nodes_classification.txt"
 ground="$(cd "$skill_location/../.." && pwd)/testing_ground/calm-find" || exit 1
 
 rm -rf "$ground"
@@ -56,6 +57,8 @@ EOF
 check 'kind past a noisy folder' source sub <<'EOF'
 no source
 EOF
+
+check 'kinds' kinds < <(grep -v -E '^[[:space:]]*(#|$)' "$classification" | tr -d '\r')
 
 if (( failed )); then echo "$passed passed, $failed failed"; exit 1; fi
 echo "$passed passed"

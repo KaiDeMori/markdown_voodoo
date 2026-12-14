@@ -12,6 +12,7 @@ description: >-
 calm-find [folder]
 calm-find <kind> [folder]
 calm-find what <file>
+calm-find kinds
 ```
 
 Start zoomed out, and zoom in only when the answer asks for it:
@@ -20,7 +21,9 @@ Start zoomed out, and zoom in only when the answer asks for it:
 2. `calm-find <kind> [folder]` answers "Where are they?", such as `skills/calm-find/calm_find.sh`.
 3. `calm-find what <file>` answers "Is it too much?", such as `png, 1932×1912` or `markdown, 1846 tokens`.
 
-- The kinds: `markdown`, `source` (code, scripts and html), `text` (txt, json, csv and the like), `images` (png, jpg, gif, webp, svg), `pdf`, and `other`.
+- The kinds are `markdown`, `source`, `text`, `images` and `pdf`.
+- `other` holds every file of no listed kind.
+- `calm-find kinds` shows each kind with its extensions, and the noisy folders.
 - The map goes one level down: `here` for the folder's own files, then one line per subfolder, counted as a whole, with nothing inside it named; at most 20 lines.
 - A subfolder that holds nothing shows `empty`.
 - A subfolder that holds folders but no files shows `only folders`.
@@ -31,7 +34,7 @@ Start zoomed out, and zoom in only when the answer asks for it:
 - calm-find deletes a T line without a fitting size.
 - `what` tells one fact, the one the kind is about: an image's resolution, a text's token count, or `small` below 4 KB. A pdf gets what it deserves.
 - A token count sends the file to Anthropic, through the token counter.
-- calm-find does not enter noisy folders: `.git`, `.venv`, `node_modules`, `__pycache__`, `.pytest_cache` and `.pytest_tmp`.
+- calm-find does not enter noisy folders.
 - calm-find enters the folder it is given, noisy or not.
 - The limits are the variables at the top of `calm_find.sh`.
 

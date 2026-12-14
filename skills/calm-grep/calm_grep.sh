@@ -8,7 +8,7 @@
 #        calm_grep.sh where [--lines <line|span>] <pattern> [folder]
 #        calm_grep.sh what [--lines <line|span>] <pattern> <file>
 
-noisy_folders=(.git .venv node_modules __pycache__ .pytest_cache .pytest_tmp)
+classification_location="$(dirname "${BASH_SOURCE[0]}")/../hallmark/hallmark_fs_nodes_classification.txt"
 where_file_limit=20
 where_line_number_limit=10
 what_line_limit=10
@@ -30,6 +30,12 @@ fi
 
 set -e
 
+noisy_folders=()
+noisy_line_pattern='^[[:space:]]*noisy folders[[:space:]]*:(.*)$'
+[[ -f $classification_location ]] || { echo 'hallmark_fs_nodes_classification.txt is missing; a word to Wally fixes it.'; exit 1; }
+while IFS= read -r classification_line || [[ -n $classification_line ]]; do
+  if [[ ${classification_line%$'\r'} =~ $noisy_line_pattern ]]; then read -r -a noisy_folders <<< "${BASH_REMATCH[1]}"; fi
+done < "$classification_location"
 exclude_arguments=()
 for noisy_folder in "${noisy_folders[@]}"; do exclude_arguments+=("--exclude-dir=$noisy_folder"); done
 

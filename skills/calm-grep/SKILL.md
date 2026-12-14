@@ -28,9 +28,11 @@ Start zoomed out, and zoom in only when the answer asks for it:
 - `what` reads one file: at most 10 lines, each cut down to about 60 characters on each side of its match, with `...` where something was cut.
 - Counts are lines, not matches: a line with several matches counts once.
 - `--lines 1` or `--lines 123-454` searches only those lines; every T line: `where --lines 1 $'\xf3\xbe\x81\x94'`.
-- Noisy folders stay out: `.git`, `.venv`, `node_modules`, `__pycache__`, `.pytest_cache` and `.pytest_tmp`; binary files are skipped.
+- calm-grep does not search the folders that calm-find shows as `noisy`.
+  `calm-find kinds` lists them.
+- calm-grep skips binary files.
 - A broken pattern is reported in one line, before any search.
 - Exit 0 means the search ran, `nowhere` included; a broken pattern, a missing folder, or a folder given to `what` exits 1.
-- The limits and the noisy folders are the variables at the top of `calm_grep.sh`.
+- The limits are the variables at the top of `calm_grep.sh`.
 
 'nough said.
