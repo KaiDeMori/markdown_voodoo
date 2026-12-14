@@ -11,4 +11,4 @@ source: sh bash py js mjs cjs ts tsx jsx cs java kt c h cpp hpp go rs rb php ps1
 text: txt json jsonl csv tsv yaml yml toml ini cfg conf log xml
 images: png jpg jpeg gif webp svg
 pdf: pdf
-noisy folders: .git .venv node_modules __pycache__ .pytest_cache .pytest_tmp
+noisy folders: .git .venv node_modules __pycache__ .pytest_cache .pytest_tmp _target
