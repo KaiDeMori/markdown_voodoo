@@ -1,8 +1,9 @@
 import pytest
 
-t_line = "\U000FE054".encode("utf-8") + b"12 100"
-
 nested_doc = b"# Doc\n\n## One\n\nfirst\n\n## Two\n\nsecond\n\n### Deep\n\ndeeper\n\n## Three\n\nthird\n"
+
+# Its size fits nested_doc, so only a write deletes it.
+t_line = "\U000FE054".encode("utf-8") + b"12 " + str(len(nested_doc)).encode("ascii")
 
 new_chapter = b"## New\n\nnew\n"
 
@@ -42,11 +43,11 @@ def test_crlf_files_get_crlf_lines(tmp_path, calm_md):
     assert doc.read_bytes() == b"# Doc\n\n## One\n\nfirst\n\n## New\n\nnew\n\n## Two\n\nsecond\n\n### Deep\n\ndeeper\n\n## Three\n\nthird\n".replace(b"\n", b"\r\n")
 
 
-def test_the_t_line_stays_on_top(tmp_path, calm_md):
+def test_a_write_deletes_the_t_line(tmp_path, calm_md):
     doc = tmp_path / "doc.md"
     doc.write_bytes(t_line + b"\n" + nested_doc)
     assert calm_md("insert", doc, "before", "One", stdin=new_chapter)[0] == 0
-    assert doc.read_bytes() == t_line + b"\n# Doc\n\n## New\n\nnew\n\n## One\n\nfirst\n\n## Two\n\nsecond\n\n### Deep\n\ndeeper\n\n## Three\n\nthird\n"
+    assert doc.read_bytes() == b"# Doc\n\n## New\n\nnew\n\n## One\n\nfirst\n\n## Two\n\nsecond\n\n### Deep\n\ndeeper\n\n## Three\n\nthird\n"
 
 
 def test_an_issue_names_its_heading_not_a_line_of_the_unwritten_doc(tmp_path, calm_md):

@@ -78,6 +78,7 @@ Start zoomed out, and zoom in only when the answer asks for it:
   ```
 - Files are read and written as UTF-8.
 - calm-md looks past a T line, and line numbers still fit the file.
+- A T line without a fitting size is deleted, and a write deletes the doc's T line, since the doc changes.
 - The limits are the variables at the top of `calm_md.py`.
 
 'nough said.

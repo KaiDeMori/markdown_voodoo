@@ -1,8 +1,8 @@
 """token_counter: counts how many tokens files take up for a Claude model, before they enter a window.
 
 A doc can carry its count on its first line, the T line: U+FE054, directly followed by the number, a space, and the size in bytes of the doc below the line.
-The old T, U+E054, is still read, and every read swaps in the new one; the line keeps its numbers.
-token-counter reads that line instead of counting while the doc keeps that size, and says so with (cached); a doc of another size gets counted fresh, and a line without a size is trusted as it is.
+The old T, U+E054, is still read, and a read overwrites it with the new one; the line keeps its numbers.
+token-counter reads that line instead of counting while the doc keeps that size, and says so with (cached); a line with another size, or without one, gets the doc counted fresh and is written anew, even without --write.
 With --write, it counts a doc fresh, without its T line, and writes or updates the line, size included; SKILL.md files and images get none.
 A file name may carry wildcards, such as *.md; token-counter expands them itself, since cmd and PowerShell pass them on as they are.
 At most file_limit files go in one call, and calls to Anthropic keep pause_seconds between them.
@@ -76,20 +76,25 @@ def count_file(file_location, write):
     # Bytes, not text mode, so a written doc keeps its own line endings.
     text = file_location.read_bytes().decode("utf-8")
     t_line = t_line_pattern.match(text)
-    # An old T heals on every read: only the T changes, and the line keeps its numbers and its ending; --write rewrites the whole line anyway.
-    if t_line and t_line.group(1) == old_t_character and not write:
-        file_location.write_bytes((t_character + text[1:]).encode("utf-8"))
     doc = text[t_line.end():] if t_line else text
     doc_size = len(doc.encode("utf-8"))
-    # A cached count holds while the doc below its line keeps its size; a line without a size always holds.
-    if t_line and not write and (t_line.group(3) is None or int(t_line.group(3)) == doc_size):
+    # A T line holds while the doc below it keeps the size the line names.
+    holds = bool(t_line) and t_line.group(3) is not None and int(t_line.group(3)) == doc_size
+    if holds and not write:
+        # A holding line with the old T gets the new one: only the T is overwritten, and the line keeps its numbers and its ending.
+        if t_line.group(1) == old_t_character:
+            file_location.write_bytes((t_character + text[1:]).encode("utf-8"))
         return int(t_line.group(2)), " (cached)"
     if not doc.strip():
+        # Nothing to count, so a T line that does not hold is deleted.
+        if t_line and not holds:
+            file_location.write_bytes(doc.encode("utf-8"))
         return None, "empty" if not doc else "only whitespace"
     # Counted as text mode reads it, so a count stays what it always was.
     token_count = count_message(re.sub(r"\r\n|\r", "\n", doc))
+    # A T line that does not hold is written anew, with or without --write.
     # A SKILL.md keeps its front matter first, so it never gets a T line.
-    if write and file_location.name != "SKILL.md":
+    if (write or t_line) and file_location.name != "SKILL.md":
         line_ending = t_line.group(4) if t_line else ("\r\n" if "\r\n" in doc else "\n")
         file_location.write_bytes(f"{t_character}{token_count} {doc_size}{line_ending}{doc}".encode("utf-8"))
         return token_count, " (written)"

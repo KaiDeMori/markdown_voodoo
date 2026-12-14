@@ -1,6 +1,7 @@
-t_line = "\U000FE054".encode("utf-8") + b"12 100"
-
 nested_doc = b"# Doc\n\n## One\n\nfirst\n\n## Two\n\nsecond\n\n### Deep\n\ndeeper\n\n## Three\n\nthird\n"
+
+# Its size fits nested_doc, so only a write deletes it.
+t_line = "\U000FE054".encode("utf-8") + b"12 " + str(len(nested_doc)).encode("ascii")
 
 
 def test_a_middle_chapter_goes_with_its_subchapters_and_the_rest_stays_byte_for_byte(tmp_path, calm_md):
@@ -31,11 +32,11 @@ def test_crlf_line_endings_stay(tmp_path, calm_md):
     assert doc.read_bytes() == b"# Doc\n\n## One\n\nfirst\n\n## Two\n\nsecond\n\n### Deep\n\ndeeper\n".replace(b"\n", b"\r\n")
 
 
-def test_the_t_line_stays_on_top(tmp_path, calm_md):
+def test_a_write_deletes_the_t_line(tmp_path, calm_md):
     doc = tmp_path / "doc.md"
     doc.write_bytes(t_line + b"\n" + nested_doc)
     assert calm_md("delete", doc, "Two")[0] == 0
-    assert doc.read_bytes() == t_line + b"\n# Doc\n\n## One\n\nfirst\n\n## Three\n\nthird\n"
+    assert doc.read_bytes() == b"# Doc\n\n## One\n\nfirst\n\n## Three\n\nthird\n"
 
 
 def test_the_chapter_that_holds_the_whole_doc_is_refused(tmp_path, calm_md):

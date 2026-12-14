@@ -24,6 +24,7 @@ With `-s`, it counts the text instead of a file, and prints `<N> tokens`.
 ## The T line
 
 - A doc's T line, see hallmark, answers instead of a count while the doc keeps its size: `notes.md: 1846 tokens (cached)`.
+- A T line without a fitting size is written anew, with or without `--write`: `notes.md: 1846 tokens (written)`.
 - `--write` counts fresh and writes the T line, `(written)`; never into a SKILL.md or an image.
 - An old T line, with U+E054, is still read, and gets the new T on the way.
 

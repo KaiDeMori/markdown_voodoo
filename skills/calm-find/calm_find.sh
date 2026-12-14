@@ -103,14 +103,18 @@ t_line_pattern="^($t_character|$old_t_character)([0-9]+)( ([0-9]+))?("$'\r\n|\r|
 
 t_line_token_count() {
   # The size on a T line counts the bytes below it, so the count holds while the file is that line plus that many bytes.
-  # A line without a size always holds.
+  # A T line without a fitting size is deleted; only token-counter writes one.
   # The C locale reads and counts bytes; under UTF-8, this bash counts in UTF-16 units, and the T would count as two.
-  local LC_ALL=C first_bytes
+  local LC_ALL=C first_bytes temporary_location
   IFS= read -r -N 64 first_bytes < "$1" || true
   [[ $first_bytes =~ $t_line_pattern ]] || return 0
-  if [[ -z ${BASH_REMATCH[4]} ]] || (( ${#BASH_REMATCH[0]} + 10#${BASH_REMATCH[4]} == $(wc -c < "$1") )); then
+  if [[ -n ${BASH_REMATCH[4]} ]] && (( ${#BASH_REMATCH[0]} + 10#${BASH_REMATCH[4]} == $(wc -c < "$1") )); then
     echo $(( 10#${BASH_REMATCH[2]} ))
+    return 0
   fi
+  # The file is replaced in one step, so a reader never sees half of it.
+  temporary_location=$(mktemp "$(dirname "$1")/.$(basename "$1").XXXXXX") || return 0
+  tail -c +$(( ${#BASH_REMATCH[0]} + 1 )) "$1" > "$temporary_location" && mv -f "$temporary_location" "$1" || rm -f "$temporary_location"
 }
 
 put_token_counts_in_front() {

@@ -1,13 +1,14 @@
 import pytest
 
-t_line = "\U000FE054".encode("utf-8") + b"12 100"
-
 nested_doc = (
     b"# Doc\n\n"
     b"## One\n\nfirst\n\n### One A\n\na\n\n"
     b"## Two\n\nsecond\n\n### Deep\n\ndeeper\n\n#### Deeper\n\ndeepest\n\n"
     b"## Three\n\nthird\n"
 )
+
+# Its size fits nested_doc, so only a write deletes it.
+t_line = "\U000FE054".encode("utf-8") + b"12 " + str(len(nested_doc)).encode("ascii")
 
 
 def test_a_chapter_moves_after_a_sibling_with_its_subchapters(tmp_path, calm_md):
@@ -83,12 +84,12 @@ def test_crlf_line_endings_stay(tmp_path, calm_md):
     ).replace(b"\n", b"\r\n")
 
 
-def test_the_t_line_stays_on_top(tmp_path, calm_md):
+def test_a_write_deletes_the_t_line(tmp_path, calm_md):
     doc = tmp_path / "doc.md"
     doc.write_bytes(t_line + b"\n" + nested_doc)
     assert calm_md("move", doc, "Three", "before", "One")[0] == 0
-    assert doc.read_bytes() == t_line + (
-        b"\n# Doc\n\n"
+    assert doc.read_bytes() == (
+        b"# Doc\n\n"
         b"## Three\n\nthird\n\n"
         b"## One\n\nfirst\n\n### One A\n\na\n\n"
         b"## Two\n\nsecond\n\n### Deep\n\ndeeper\n\n#### Deeper\n\ndeepest\n"

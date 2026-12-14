@@ -33,6 +33,7 @@ Its reader has a window too.
 The hall's own characters, drawn by the Pinax font:
 
 - U+FE054, the T, starts a doc's T line: its first line, with tokens and the length of the document in bytes, such as `848 3245`.
+  A T line that no longer fits its doc is deleted on the way; nothing to do.
 
 ## Tools
 

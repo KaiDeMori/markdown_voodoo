@@ -100,18 +100,22 @@ t_line_pattern="^($t_character|$old_t_character)([0-9]+)( ([0-9]+))?("$'\r\n|\r|
 
 t_line_token_count() {
   # The size on a T line counts the bytes below it, so the count holds while the file is that line plus that many bytes.
-  # A line without a size always holds.
+  # A T line without a fitting size is deleted; only token-counter writes one.
   # The C locale reads and counts bytes; under UTF-8, this bash counts in UTF-16 units, and the T would count as two.
-  local LC_ALL=C first_bytes
+  local LC_ALL=C first_bytes temporary_location
   IFS= read -r -N 64 first_bytes < "$1" || true
   [[ $first_bytes =~ $t_line_pattern ]] || return 0
-  if [[ -z ${BASH_REMATCH[4]} ]] || (( ${#BASH_REMATCH[0]} + 10#${BASH_REMATCH[4]} == $(wc -c < "$1") )); then
+  if [[ -n ${BASH_REMATCH[4]} ]] && (( ${#BASH_REMATCH[0]} + 10#${BASH_REMATCH[4]} == $(wc -c < "$1") )); then
     echo $(( 10#${BASH_REMATCH[2]} ))
+    return 0
   fi
+  # The file is replaced in one step, so a reader never sees half of it.
+  temporary_location=$(mktemp "$(dirname "$1")/.$(basename "$1").XXXXXX") || return 0
+  tail -c +$(( ${#BASH_REMATCH[0]} + 1 )) "$1" > "$temporary_location" && mv -f "$temporary_location" "$1" || rm -f "$temporary_location"
 }
 
 show_locations() {
-  local line path line_count token_count file_count=0 path_prefix=''
+  local line path line_count line_numbers token_count file_count=0 path_prefix=''
   # The folder goes back in front of grep's relative paths, so they work from where the raven stands.
   if [[ -d $folder ]]; then
     if [[ $folder != . ]]; then path_prefix=${folder%/}/; fi
@@ -124,8 +128,11 @@ show_locations() {
     path=${line%:*}
     path=${path#./}
     line_count=${line##*:}
-    line="$path_prefix$path:$(first_line_numbers "$path")"
+    # A bad T line is deleted before the line numbers are taken, so they fit the file; a file whose only match was that line is left out.
     token_count=$(t_line_token_count "$path_prefix$path")
+    line_numbers=$(first_line_numbers "$path")
+    if [[ -z $line_numbers ]]; then file_count=$((file_count - 1)); continue; fi
+    line="$path_prefix$path:$line_numbers"
     if [[ -n $token_count ]]; then line="$t_character$token_count $line"; fi
     if (( line_count > where_line_number_limit )); then
       line+=" and $(describe_number $(( line_count - where_line_number_limit )) 'more line')"
