@@ -42,6 +42,8 @@ Any session may read and edit this notebook at any time, without asking.
 - The preferred deploy mechanism is a `deploy.bat` in the skill's own folder that copies only the files and folders Claude reads, each named explicitly.
   Not every skill has one; `skills/handover-protocol-setup/deploy.bat` is the minimal example.
 - A deploy only copies; a file removed from a skill stays in its deployed copy until it is deleted there.
+- A deploy keeps each file's edit time, and tool news announces a tool only when its deployed SKILL.md is newer than a window's last prompt.
+  A SKILL.md that changed gets a `touch` right before its deploy.
 - Checks before a deploy run the skill's repo code directly.
 - `C:\Users\devboese\Documents\_dev\_groundzero_\Aliens` is off limits; its content confuses every session.
 - The Windows folder is off limits as a source of files.
