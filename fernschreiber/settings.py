@@ -1,5 +1,6 @@
 """fernschreiber's settings: every knob in one place."""
 
+import tomllib
 from pathlib import Path
 
 TITLE = "RABENSCHNACK"
@@ -71,10 +72,33 @@ SEAT_REFRESH_SECONDS = 8
 HISTORY_MAIL_COUNT = 20
 INBOX_MAIL_LIMIT = 50
 
+LOCAL_SETTINGS_FILE = Path(__file__).with_name("settings.local.toml")
+
+
+def load_local_settings() -> dict:
+    """Reads this machine's settings.local.toml, and stops fernschreiber with one line when the file or its haven is wrong."""
+    try:
+        with LOCAL_SETTINGS_FILE.open("rb") as file:
+            local_settings = tomllib.load(file)
+    except FileNotFoundError:
+        raise SystemExit(f"{LOCAL_SETTINGS_FILE} is missing; make it from settings.local.toml.example.") from None
+    except tomllib.TOMLDecodeError as error:
+        raise SystemExit(f"{LOCAL_SETTINGS_FILE}: {error}") from None
+    haven = local_settings.get("haven")
+    if not isinstance(haven, str) or not Path(haven).is_dir():
+        raise SystemExit(f"{LOCAL_SETTINGS_FILE}: haven has to name the haven's folder, such as haven = \"C:/haven\".")
+    return local_settings
+
+
+local_settings = load_local_settings()
+USER_HOME = Path.home()
+HAVEN = Path(local_settings["haven"])
+REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
+
 GIT_USR_BIN = r"C:\Program Files\Git\usr\bin"
 BASH = GIT_USR_BIN + r"\bash.exe"
-CALM_COMMS = "C:/Users/devboese/.claude/skills/calm-comms/calm_comms.sh"
-CALM_EMAIL = "C:/Users/devboese/markdown_voodoo/calm_email/calm_email.sh"
-HALL_MAIL = Path("C:/haven/Hall/agora/hall_mail")
-GROUP_CHAT = Path("C:/haven/Hall/agora/group_chat")
+CALM_COMMS = (USER_HOME / ".claude/skills/calm-comms/calm_comms.sh").as_posix()
+CALM_EMAIL = (REPOSITORY_ROOT / "calm_email/calm_email.sh").as_posix()
+HALL_MAIL = HAVEN / "Hall/agora/hall_mail"
+GROUP_CHAT = HAVEN / "Hall/agora/group_chat"
 OWN_SEAT = "wally"
