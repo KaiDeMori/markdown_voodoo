@@ -81,7 +81,7 @@ def load_local_settings() -> dict:
         with LOCAL_SETTINGS_FILE.open("rb") as file:
             local_settings = tomllib.load(file)
     except FileNotFoundError:
-        raise SystemExit(f"{LOCAL_SETTINGS_FILE} is missing; make it from settings.local.toml.example.") from None
+        raise SystemExit(f"{LOCAL_SETTINGS_FILE} is missing; it names the haven's folder, such as haven = \"C:/haven\".") from None
     except tomllib.TOMLDecodeError as error:
         raise SystemExit(f"{LOCAL_SETTINGS_FILE}: {error}") from None
     haven = local_settings.get("haven")
