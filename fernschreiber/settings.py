@@ -65,9 +65,9 @@ Esc          back to the input; after N, drop the new group
 
 ^ stands for Ctrl."""
 
-SEAT_PANE_WIDTH = 26
-INPUT_LINES = 2
-SEAT_REFRESH_SECONDS = 30
+SEAT_PANE_WIDTH = 28
+INPUT_LINES = 4
+SEAT_REFRESH_SECONDS = 8
 HISTORY_MAIL_COUNT = 20
 INBOX_MAIL_LIMIT = 50
 
