@@ -29,7 +29,7 @@ view_long_side = 1000
 tile_size = 28
 # The frame takes an image untouched while it stays within both: this many tiles, and this long a side.
 frame_tile_limit = 4784
-frame_long_side_limit = 2576
+frame_long_side_limit = 2000
 # The formats the frame reads as they are; any other gets drawn into a png.
 frame_formats = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 default_zoom = 4.0
@@ -220,7 +220,11 @@ def spot(image, x, y, zoom):
     shown_y = (top + region_height / 2) * overview_height / height
     if abs(shown_x - x) >= 1 or abs(shown_y - y) >= 1:
         moved = f", moved to {round(shown_x)},{round(shown_y)} to stay inside"
-    print(describe(image, view, f"spot ×{number(zoom)} at {number(x)},{number(y)}{moved}"))
+    shown_span = (
+        f" (overview x {to_overview(width, height, left, left + region_width)},"
+        f" y {to_overview(width, height, top, top + region_height)})"
+    )
+    print(describe(image, view, f"spot ×{number(zoom)} at {number(x)},{number(y)}{moved}{shown_span}"))
 
 
 def band(image, x, y, band_width, band_height):

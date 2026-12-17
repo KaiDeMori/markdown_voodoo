@@ -26,6 +26,7 @@ calm-glass band <image> <x> <y> <width> <height>
 
 - Every view answers in one line, with its path, ready for the Read tool.
 - `spot` and `band` take the overview's pixels, so a raven steers with what it saw there.
+- The lines of `middle`, `edges` and `spot` name where the view lies in the overview, so the next `spot` can aim there.
 - Views land in the workspace's `scratchpad/glass/`.
 
 'nough said.
